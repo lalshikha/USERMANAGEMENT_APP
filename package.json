@@ -1,0 +1,33 @@
+{
+  "name": "user-management-vercel-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module", 
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio"
+  },
+  "dependencies": {
+  "@prisma/client": "6.16.2",
+  "next": "16.2.6",
+  "react": "19.1.0",
+  "react-dom": "19.1.0",
+  "zod": "4.0.17"
+},
+"devDependencies": {
+  "@eslint/eslintrc": "3.3.1",
+  "@tailwindcss/postcss": "4.1.11",
+  "@types/node": "24.0.3",
+  "@types/react": "19.1.8",
+  "@types/react-dom": "19.1.6",
+  "eslint": "9.30.1",
+  "eslint-config-next": "16.2.6",
+  "prisma": "6.16.2",
+  "typescript": "5.8.3"
+}
+}

@@ -1,0 +1,7 @@
+@import "tailwindcss";
+:root { --background:#f8fafc; --foreground:#0f172a; }
+* { box-sizing:border-box; }
+html, body { min-height:100%; }
+body { background:linear-gradient(180deg,#f8fafc 0%,#f1f5f9 100%); color:var(--foreground); }
+button,input,select { font:inherit; }
+input:focus,select:focus,button:focus-visible { box-shadow:0 0 0 3px rgba(15,118,110,.15); }
