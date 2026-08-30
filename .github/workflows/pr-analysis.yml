@@ -1,4 +1,4 @@
-name: PR Analysis
+﻿name: PR Analysis
 
 on:
   pull_request:
@@ -27,4 +27,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: npx ts-node src/index.ts
+        run: npm run analyze
+

@@ -1,4 +1,4 @@
-{
+﻿{
     "name":  "pr-analyzer",
     "version":  "1.0.0",
     "description":  "",
@@ -6,8 +6,10 @@
     "directories":  {
                         "test":  "tests"
                     },
-    "scripts": { "analyze": "ts-node src/index.ts", "build": "tsc",
-                    "test":  "echo \"Error: no test specified\" \u0026\u0026 exit 1"
+    "scripts":  {
+                    "test":  "echo \"Error: no test specified\" \u0026\u0026 exit 1",
+                    "analyze":  "tsx src/index.ts",
+                    "build":  "tsc"
                 },
     "keywords":  [
 
@@ -18,8 +20,7 @@
     "devDependencies":  {
                             "@octokit/rest":  "^22.0.1",
                             "@types/node":  "^26.4.0",
-                            "ts-node":  "^10.9.2",
+                            "tsx":  "^4.23.13",
                             "typescript":  "^7.0.2"
                         }
 }
-
