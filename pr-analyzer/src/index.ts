@@ -1,70 +1,87 @@
 import { createClient, getChangedFiles, createReview } from './github.js';
 import { calculateRisk } from './risk.js';
 
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN!;
-const REPO = process.env.GITHUB_REPOSITORY!;
-const PR_NUMBER = Number(process.env.PR_NUMBER!);
-
 async function main() {
-  const [owner, repo] = REPO.split('/');
-  const client = createClient(GITHUB_TOKEN);
+  const token = process.env.GITHUB_TOKEN;
+  const repository = process.env.GITHUB_REPOSITORY;
+  const pullNumber = Number(process.env.PR_NUMBER);
 
-  const files = await getChangedFiles(client, owner, repo, PR_NUMBER);
-  const riskFindings = calculateRisk(files);
+  if (!token || !repository || !Number.isInteger(pullNumber) || pullNumber <= 0) {
+    throw new Error('Missing GITHUB_TOKEN, GITHUB_REPOSITORY, or PR_NUMBER.');
+  }
+
+  const [owner, repo] = repository.split('/');
+
+  if (!owner || !repo) {
+    throw new Error('GITHUB_REPOSITORY must look like owner/repository.');
+  }
+
+  const client = createClient(token);
+
+  const files = await getChangedFiles(client, owner, repo, pullNumber);
+
+  const findings = calculateRisk(
+    files.map(file => ({
+      filename: file.filename,
+      additions: file.additions,
+      deletions: file.deletions,
+    })),
+  );
+
+  const riskLevel = findings.some(finding => finding.severity === 'critical')
+    ? 'Critical'
+    : findings.some(finding => finding.severity === 'high')
+      ? 'High'
+      : findings.some(finding => finding.severity === 'medium')
+        ? 'Medium'
+        : 'Low';
 
   const summary = [
-    `PR #${PR_NUMBER} in ${REPO}`,
-    `Changed files: ${files.length}`,
-    `Risk findings: ${riskFindings.length}`,
+    '## PR Risk Analysis',
     '',
-    'Changed files:',
-    files.map(f => ({
-      path: f.filename,
-      additions: f.additions,
-      deletions: f.deletions,
-      status: f.status,
-    })),
-    '',
-    'Risk findings:',
-    riskFindings.map(f => ({
-      file: f.file,
-      line: f.line,
-      severity: f.severity,
-      reason: f.reason,
-    })),
-  ];
-
-  const riskLevel = riskFindings.some(f => f.severity === 'critical')
-    ? 'critical'
-    : riskFindings.some(f => f.severity === 'high')
-      ? 'high'
-      : riskFindings.some(f => f.severity === 'medium')
-        ? 'medium'
-        : 'low';
-
-  const comment = [
-    `## PR Risk Analysis`,
     `**Risk level:** ${riskLevel}`,
     `**Changed files:** ${files.length}`,
-    `**Risk findings:** ${riskFindings.length}`,
+    `**Risk findings:** ${findings.length}`,
     '',
     '### Findings',
-    riskFindings.length === 0
-      ? '- No risky patterns detected.'
-      : riskFindings
+    findings.length === 0
+      ? '- No significant risks detected.'
+      : findings
           .map(
-            f =>
-              `- **${f.severity}** in \`${f.file}:${f.line}\` — ${f.reason}`,
+            finding =>
+              `- **${finding.severity.toUpperCase()}** [${finding.category}] ${finding.message}${
+                finding.file ? ` in \`${finding.file}\`` : ''
+              }`,
           )
           .join('\n'),
+    '',
+    '### Recommendations',
+    '- Review authentication and authorization changes carefully.',
+    '- Verify database, schema, migration, and configuration changes.',
+    '- Test affected User Management flows manually.',
   ].join('\n');
 
-  await createReview(client, owner, repo, PR_NUMBER, comment);
+  const inlineComments = findings
+    .filter(finding => finding.file && finding.line)
+    .map(finding => ({
+      path: finding.file!,
+      line: finding.line!,
+      body: `**${finding.severity.toUpperCase()}** [${finding.category}] ${finding.message}`,
+    }));
 
-  console.log(JSON.stringify({ riskLevel, filesCount: files.length, findingsCount: riskFindings.length }));
+  await createReview(
+    client,
+    owner,
+    repo,
+    pullNumber,
+    summary,
+    inlineComments,
+  );
+
+  console.log(`Posted review with ${findings.length} findings`);
 }
 
-main().catch(err => {
-  console.error(err);
+main().catch(error => {
+  console.error(error);
   process.exit(1);
 });
