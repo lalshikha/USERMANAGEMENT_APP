@@ -1,4 +1,17 @@
+# Downloaded dependencies
 node_modules/
+
+# Generated output
 dist/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
 *.log
-.DS_Store
+npm-debug.log*

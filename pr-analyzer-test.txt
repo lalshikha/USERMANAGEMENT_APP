@@ -1,0 +1,2 @@
+This file exists only to trigger and verify the PR Analysis GitHub Actions workflow.
+It can be deleted after verification.
